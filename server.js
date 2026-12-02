@@ -14,7 +14,7 @@ const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 25 
 // ---- Config (set these in Render > Environment) ----
 const GROQ_API_KEY = process.env.GROQ_API_KEY;            // required
 const APP_TOKEN = process.env.APP_TOKEN;                  // required: any long random string, also put it in the app
-const CHAT_MODEL = process.env.CHAT_MODEL || "llama-3.3-70b-versatile";
+const CHAT_MODEL = process.env.CHAT_MODEL || "openai/gpt-oss-120b";
 const STT_MODEL = process.env.STT_MODEL || "whisper-large-v3-turbo";
 const TTS_MODEL = process.env.TTS_MODEL || "canopylabs/orpheus-v1-english";
 const TTS_VOICE = process.env.TTS_VOICE || "troy";        // male: troy, daniel, austin
@@ -72,6 +72,7 @@ app.post("/chat", auth, async (req, res) => {
       messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
       temperature: 0.2,
     };
+    if (CHAT_MODEL.includes("gpt-oss")) body.reasoning_effort = "low";
     if (tools.length) {
       body.tools = tools;
       body.tool_choice = "auto";
